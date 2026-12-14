@@ -65,8 +65,25 @@ body {
         font-size: 1.5em;
     }
 
-    #menu-box {
+    #search-message,
+    #action-message {
+        padding: 8px;
+        border: 1px solid var(--border);
+        color: var(--errorColor);
+        font-size: 0.9em;
+
+        &.warning {
+            color: var(--color);
+        }
+    }
+
+    #action-message {
         grid-row: 2;
+        grid-column: 1 / span 2;
+    }
+
+    #menu-box {
+        grid-row: 3;
         grid-column: 2;
         display: flex;
         flex-flow: row wrap;
@@ -93,7 +110,7 @@ body {
     }
 
     #input-box {
-        grid-row: 3;
+        grid-row: 4;
         grid-column: 1 / span 2;
         display: flex;
         flex-flow: row nowrap;

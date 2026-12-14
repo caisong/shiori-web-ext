@@ -185,7 +185,15 @@ async function saveBookmark(tags) {
     throw new Error(await response.text());
   }
 
-  await saveLocalBookmark(tab.url, content.title || tab.title);
+  try {
+    await saveLocalBookmark(tab.url, content.title || tab.title);
+    return { success: true };
+  } catch {
+    return {
+      success: true,
+      warning: "Bookmark saved to Shiori, but the local browser bookmark could not be created.",
+    };
+  }
 }
 
 async function searchBookmarks(keyword = "", page = 1) {

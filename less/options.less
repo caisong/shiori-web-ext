@@ -98,3 +98,46 @@ body {
         line-height: 39px;
     }
 }
+
+#account-box {
+    width: 100%;
+    max-width: 400px;
+    display: grid;
+    grid-gap: 16px;
+    margin: 16px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    background-color: var(--contentBg);
+
+    p {
+        color: var(--color);
+        text-align: center;
+        word-break: break-word;
+    }
+
+    a {
+        color: var(--color);
+        word-break: break-word;
+    }
+
+    a.button {
+        color: var(--buttonColor);
+        text-transform: uppercase;
+        text-align: center;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 8px;
+        background-color: var(--buttonBg);
+        border: 1px solid var(--border);
+
+        &:hover,
+        &:focus {
+            color: var(--main);
+        }
+    }
+
+    #connection-status {
+        color: var(--color);
+        font-size: 0.9em;
+    }
+}

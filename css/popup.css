@@ -90,6 +90,19 @@ body {
     color: var(--main);
 }
 
+#search-message,
+#add-mode #action-message {
+    padding: 8px;
+    border: 1px solid var(--border);
+    color: var(--errorColor);
+    font-size: 0.9em;
+}
+
+#search-message.warning,
+#add-mode #action-message.warning {
+    color: var(--color);
+}
+
 #search-results {
     width: 100%;
     max-height: 400px;
@@ -177,8 +190,13 @@ body {
     margin-top: 4px;
 }
 
-#add-mode #menu-box {
+#add-mode #action-message {
     grid-row: 2;
+    grid-column: 1 / span 2;
+}
+
+#add-mode #menu-box {
+    grid-row: 3;
     grid-column: 2;
     display: flex;
     flex-flow: row wrap;
@@ -205,7 +223,7 @@ body {
 }
 
 #add-mode #input-box {
-    grid-row: 3;
+    grid-row: 4;
     grid-column: 1 / span 2;
     display: flex;
     flex-flow: row nowrap;

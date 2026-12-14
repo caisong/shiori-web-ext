@@ -118,6 +118,14 @@ var errorMessage = document.getElementById("error-message"),
     inputRemember = document.getElementById("input-remember"),
     btnLogin = document.getElementById("btn-login"),
     loadingSign = document.getElementById("loading-sign"),
+    accountBox = document.getElementById("account-box"),
+    accountStatus = document.getElementById("account-status"),
+    accountServer = document.getElementById("account-server"),
+    accountUsername = document.getElementById("account-username"),
+    btnOpenLibraries = document.getElementById("btn-open-libraries"),
+    btnCheckConnection = document.getElementById("btn-check-connection"),
+    btnLogout = document.getElementById("btn-logout"),
+    connectionStatus = document.getElementById("connection-status"),
     config = {};
 
 function showLoading() {
@@ -139,17 +147,73 @@ function hideError() {
     errorMessage.style.display = "none";
 }
 
+function showLoginForm() {
+    accountBox.style.display = "none";
+    inputServer.parentElement.style.display = "grid";
+    txtSession.textContent = config.token === "" ? "No active session" : "Log in to Shiori";
+}
+
+function showAccountView() {
+    inputServer.parentElement.style.display = "none";
+    accountBox.style.display = "grid";
+    accountStatus.textContent = "Logged in";
+    accountServer.textContent = config.server;
+    accountServer.href = config.server;
+    btnOpenLibraries.href = config.server;
+    accountUsername.textContent = config.username;
+    connectionStatus.style.display = "none";
+}
+
+async function checkConnection() {
+    connectionStatus.style.display = "block";
+    connectionStatus.textContent = "Checking connection...";
+    btnCheckConnection.style.pointerEvents = "none";
+
+    try {
+        var response = await fetch(new URL("api/v1/system/info", `${config.server.replace(/\/$/, "")}/`), {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${config.token}`,
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error(`Connection failed: ${response.status} ${response.statusText}`);
+        }
+
+        connectionStatus.textContent = "Connection successful.";
+    } catch (err) {
+        connectionStatus.textContent = err instanceof Error ? err.message : String(err);
+    } finally {
+        btnCheckConnection.style.pointerEvents = "auto";
+    }
+}
+
+async function btnLogoutClick() {
+    await logout(config.server, config.token);
+    config.token = "";
+    config.username = "";
+    config.password = "";
+    await saveExtensionConfig(config);
+    inputPassword.value = "";
+    showLoginForm();
+    txtSession.textContent = "Logged out";
+}
+
 getExtensionConfig()
     .then(cfg => {
         config = cfg;
-
-        if (cfg.token === "") txtSession.textContent = "No active session";
-        else txtSession.textContent = `Logged in.`;
 
         inputServer.value = cfg.server;
         inputUsername.value = cfg.username;
         inputPassword.value = cfg.password;
         inputRemember.checked = cfg.remember;
+
+        if (cfg.token === "") {
+            showLoginForm();
+        } else {
+            showAccountView();
+        }
     })
     .catch(err => showError(err));
 
@@ -158,11 +222,11 @@ async function btnLoginClick() {
     // Get input value
     var server = inputServer.value,
         username = inputUsername.value,
-        password = inputPassword.value;
+        password = inputPassword.value,
         remember = inputRemember.checked;
 
-    // Make sure to log out first
-    await logout(server, config.token);
+    // Make sure to log out first, using the currently saved server.
+    await logout(config.server, config.token);
 
     // Login using input value
     var token = await login(server, username, password, remember);
@@ -174,7 +238,7 @@ async function btnLoginClick() {
     config.password = password;
     config.remember = remember;
     await saveExtensionConfig(config);
-    txtSession.textContent = `Logged in.`;
+    showAccountView();
 
     return Promise.resolve();
 }
@@ -186,4 +250,15 @@ btnLogin.addEventListener("click", () => {
     btnLoginClick()
         .catch(err => showError(err))
         .finally(() => hideLoading());
+});
+
+btnCheckConnection.addEventListener("click", () => {
+    hideError();
+    checkConnection();
+});
+
+btnLogout.addEventListener("click", () => {
+    hideError();
+    btnLogoutClick()
+        .catch(err => showError(err));
 });

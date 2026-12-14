@@ -10,6 +10,8 @@ const statusCheck = document.getElementById("status-check");
 const statusLoading = document.getElementById("status-loading");
 const statusError = document.getElementById("status-error");
 const errorMessage = document.getElementById("error-message");
+const actionMessage = document.getElementById("action-message");
+const searchMessage = document.getElementById("search-message");
 const btnOpenOptions = document.getElementById("btn-open-options");
 const btnRetry = document.getElementById("btn-retry");
 const searchMode = document.getElementById("search-mode");
@@ -26,24 +28,32 @@ const searchLoading = document.getElementById("search-loading");
 const searchEmpty = document.getElementById("search-empty");
 const bookmarkList = document.getElementById("bookmark-list");
 
-async function showError(err) {
-  var tabs = await browser.tabs.query({
-    currentWindow: true,
-    active: true,
-  });
-
-  if (tabs.length < 1) {
-    throw new Error("no tab available");
-  }
-
+function getErrorMessage(err) {
   if (err instanceof Error) {
-    err = err.message;
+    return err.message;
   }
 
-  return browser.tabs.sendMessage(tabs[0].id, {
-    type: "show-error",
-    message: err,
-  });
+  if (typeof err === "string") {
+    return err;
+  }
+
+  return err && err.message ? err.message : "An unexpected error occurred.";
+}
+
+function showActionMessage(element, message, className) {
+  element.textContent = message;
+  element.className = className;
+  element.style.display = "block";
+}
+
+function showError(err) {
+  const message = getErrorMessage(err);
+  const element = currentMode === "search" ? searchMessage : actionMessage;
+  showActionMessage(element, message, "error");
+}
+
+function showWarning(message) {
+  showActionMessage(actionMessage, message, "warning");
 }
 
 async function checkExtensionConfiguration() {
@@ -213,6 +223,7 @@ function openSelectedBookmark(index = selectedIndex, newTab = true) {
 async function searchBookmarks(keyword = "") {
   searchLoading.style.display = 'block';
   searchEmpty.style.display = 'none';
+  searchMessage.style.display = 'none';
 
   try {
     const result = await browser.runtime.sendMessage({
@@ -268,8 +279,22 @@ btnSave.addEventListener("click", (e) => {
   }
 
   browser.runtime.sendMessage(message)
-    .catch(err => showError(err))
-    .finally(() => window.close());
+    .then(result => {
+      btnSave.style.display = "block";
+      loading.style.display = "none";
+
+      if (result && result.warning) {
+        showWarning(result.warning);
+        return;
+      }
+
+      window.close();
+    })
+    .catch(err => {
+      btnSave.style.display = "block";
+      loading.style.display = "none";
+      showError(err);
+    });
 });
 
 inputTags.addEventListener("keyup", (e) => {
